@@ -1,0 +1,14 @@
+---
+ - name: my ansible playbook
+   hosts: aws_servers
+   remote_user: ec2-user
+   become: yes
+
+   tasks:
+   - name: install the latest version of below packages
+     yum:
+       name: "{{ item }}"
+       state: absent
+     loop:
+       - php
+       - java

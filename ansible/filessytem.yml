@@ -1,0 +1,34 @@
+---
+ - name: Check filesystem utilization
+   hosts: aws_servers
+   become: yes
+  
+   tasks:
+     - name: Check filesystem
+       command: df -h
+       register: filesystem_output
+
+     - name : Check memory Usage
+       command: free -gth
+       register: memory_usage_Output 
+
+
+     - name: Display the filesystem output
+       debug:
+         var: filesystem_output.stdout_lines 
+
+     - name: Display memory usage output
+       debug:
+         var: memory_usage_Output.stdout_lines
+
+     - name: Save report in Control node
+       copy:
+         content: |
+           Hostname: {{ inventory_hostname }}
+           =============Filesystem utilization==============
+           Filesystem utilization: {{filesystem_output.stdout }}
+           =============Memory utilization==================
+           Memory utilization: {{ memory_usage_Output.stdout }}
+         dest: "/tmp/server_report_{{ inventory_hostname }}.txt"
+       delegate_to: localhost
+       become: no

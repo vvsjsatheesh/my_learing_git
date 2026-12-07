@@ -1,0 +1,25 @@
+---
+ - name: my ansible playbook
+   hosts: aws_servers 
+   become: yes
+
+   tasks:
+   - name: Install below httpd packages
+     yum:
+       name: "{{ packages }}"
+       state: absent
+     vars:
+       packages:
+       - httpd
+       - httpd-tools
+
+   - name: Start the httpd service, if its not started
+     service:
+       name: httpd
+       state: stopped
+
+   - name: Copy the file with ownership and permission
+     copy:
+       src: /etc/ansible/satheesh_resume_new
+       dest: /tmp/satheesh_resume_new
+       mode: '777'

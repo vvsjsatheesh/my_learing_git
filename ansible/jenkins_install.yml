@@ -1,0 +1,27 @@
+---
+ - name: my ansible playbook
+   hosts: aws_servers
+   remote_user: ec2-user
+   become: yes
+
+   tasks:
+   - name: Downloand Jenkins LTS repository
+     yum_repository:
+       name: Jenkins.repo
+       description: Jenkins yum_repository
+       baseurl:  https://pkg.jenkins.io/rpm-stable
+       gpgkey:  https://pkg.jenkins.io/rpm-stable/repodata/repomd.xml.key
+
+   - name:  Install the Java and Jenkins packages
+     yum:
+       name: "{{ item }}"
+       state:  present
+     loop:
+       - java-21
+       - jenkins
+
+   - name: enable and start jenkins services if not started
+     service:
+       name: jenkins
+       enabled: yes
+       state: started
